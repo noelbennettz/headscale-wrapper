@@ -40,9 +40,6 @@ runs:
         deleted=0
         while read -r id; do
           [[ -n $id ]] || continue
-          if [[ $id == "${GITHUB_RUN_ID:-}" ]]; then
-            continue
-          fi
           if gh api -X DELETE "repos/$repo/actions/runs/$id" >/dev/null 2>&1; then
             deleted=$((deleted + 1))
           else

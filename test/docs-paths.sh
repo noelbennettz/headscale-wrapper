@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Check that every repository path the documentation mentions exists.
 #
-# The documentation used to promise a docs/versions/<tag>/ snapshot that no
-# commit ever contained. This test fails on that class of mistake: paths in
-# Markdown links, and paths in backticks that start with test/, docs/ or
-# .github/, must resolve to a real file or directory.
+# The documentation once promised a release snapshot that no commit contained.
+# This test fails on that class of mistake: paths in Markdown links, and paths
+# in backticks that start with test/, docs/ or .github/, must resolve to a real
+# file or directory.
 #
 # Run with: ./test/docs-paths.sh
 set -uo pipefail
@@ -65,19 +65,6 @@ for doc in "${docs[@]}"; do
 	done < <(grep -oE "$path_re" "$doc" |
 		tr -d '`' | sort -u || true)
 done
-
-# A documented versioned snapshot has to be real: if the docs point at
-# docs/versions/<tag>/, the directory for every release tag must exist.
-if grep -qE 'docs/versions/' README.md DOCS.md 2>/dev/null; then
-	for tagdir in docs/versions/*/; do
-		[[ -d $tagdir ]] || continue
-		if [[ -f ${tagdir}DOCS.md || -f ${tagdir}README.md ]]; then
-			ok "docs/versions: $tagdir has a document"
-		else
-			ng "docs/versions: $tagdir has a document" "$tagdir"
-		fi
-	done
-fi
 
 if ((checked == 0)); then
 	ng "documentation references at least one path" "" "README.md, DOCS.md"

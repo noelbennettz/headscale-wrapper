@@ -283,8 +283,9 @@ confirm() {
 	[[ $answer == [yY]* ]]
 }
 
-# print_dry_run <args...>: the headscale invocation --dry-run would have made,
-# shell-quoted on one line so it can be copied into a shell.
+# quote_arg: shell-quote a single argument; plain words stay readable and
+# anything else goes through printf %q, which is what makes the dry-run line
+# copy-pasteable.
 quote_arg() {
 	local a=$1
 	if [[ $a =~ ^[A-Za-z0-9_./:@%+,=-]+$ ]]; then
@@ -294,6 +295,8 @@ quote_arg() {
 	fi
 }
 
+# print_dry_run <args...>: the headscale invocation --dry-run would have made,
+# shell-quoted on one line so it can be copied into a shell.
 print_dry_run() {
 	local out="" a
 	out=$(quote_arg "$HEADSCALE_BIN")
@@ -527,7 +530,7 @@ cmd_route() {
 			shift
 			route_rm "$@"
 			;;
-		ls | list | "") route_list "${2:-}" ;;
+		ls | list) route_list "${2:-}" ;;
 		*) route_list "$sub" ;;
 	esac
 }
