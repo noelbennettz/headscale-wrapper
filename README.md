@@ -1,10 +1,10 @@
 # hs — a name-based command line wrapper for the headscale CLI
 
-> Applies to `v0.9.0` and the headscale v0.29 CLI. Older releases keep their own
-> documentation in the `README.md` and `DOCS.md` at that release's tag; this
-> tree documents the current one.
+> This tree documents the current `main` and the headscale v0.29 CLI. A release
+> keeps the `README.md` and `DOCS.md` it shipped with at its own tag
+> (`git show <tag>:DOCS.md`).
 
-[![Release](https://img.shields.io/badge/release-0.9.0-blue?logo=github)](https://github.com/noelbennettz/headscale-wrapper/releases)
+[![Release](https://img.shields.io/github/v/release/noelbennettz/headscale-wrapper?label=release&logo=github)](https://github.com/noelbennettz/headscale-wrapper/releases)
 [![headscale](https://img.shields.io/badge/headscale-v0.29-blue)](https://github.com/juanfont/headscale)
 [![Bash](https://img.shields.io/badge/Bash-5.x-4EAA25?logo=gnubash&logoColor=white)](hs)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)

@@ -1,8 +1,7 @@
 # hs — reference
 
-> Applies to `v0.9.0` and the headscale v0.29 CLI. Another release keeps its
-> documentation in the `README.md` and `DOCS.md` of that release's tag on
-> GitHub; this tree only documents the current one.
+> This tree documents the current `main` and the headscale v0.29 CLI. A release
+> keeps the `README.md` and `DOCS.md` it shipped with at its own tag.
 
 This is the reference for everything the [README.md](README.md) leaves out: the
 full command reference, output, exit codes, environment variables, the FAQ, the
