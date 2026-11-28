@@ -1,4 +1,4 @@
-# hs — reference
+# hs documentation
 
 > This tree documents the current `main` and the headscale v0.29 CLI. A release
 > keeps the `README.md` and `DOCS.md` it shipped with at its own tag.
@@ -11,7 +11,8 @@ assumptions.
 ## Contents
 
 - [Features](#features)
-- [Install, update, uninstall](#install-update-uninstall)
+- [Install and update](#install-and-update)
+- [Removing it](#removing-it)
 - [Command reference](#command-reference)
 - [Naming nodes](#naming-nodes)
 - [When headscale fails](#when-headscale-fails)
@@ -63,7 +64,7 @@ assumptions.
 - **No state of its own**: reads and writes both go through the same `headscale`
   binary; no daemon, no config file, and only two environment variables
 
-## Install, update, uninstall
+## Install and update
 
 `column` from util-linux is optional (there is an `awk` fallback). `jq` is a
 hard requirement: without it `hs` prints a hint and exits instead of failing
@@ -122,7 +123,12 @@ git pull
 `hs version` prints the version of the headscale binary it talks to — that is
 the number which matters for the JSON parsing, not `hs`'s own release.
 
-Uninstall:
+Tested on Debian/Ubuntu with bash 5.x against headscale v0.29; nothing in the
+script is Linux-specific beyond the usual coreutils.
+
+## Removing it
+
+`uninstall.sh` removes one file and nothing else:
 
 ```sh
 ./uninstall.sh               # removes /usr/local/bin/hs
@@ -132,13 +138,21 @@ Uninstall:
 It refuses to delete a file that does not carry the `hs` header line (the
 `name-based wrapper around the headscale` comment near the top); `--force` or
 `-f` deletes such a file anyway, with a warning on stderr. It removes that one
-file and nothing else: headscale, jq and the variables you exported yourself
-(`HS_DEFAULT_USER` etc.) are untouched. Running it twice is fine — the second run
+file and nothing else. Running it twice is fine — the second run
 prints `not installed (nothing to do)` and exits 0 — and after a successful
 removal it notes any other `hs` still on `PATH`.
 
-Tested on Debian/Ubuntu with bash 5.x against headscale v0.29; nothing in the
-script is Linux-specific beyond the usual coreutils.
+What is left afterwards:
+
+- `headscale`, `jq` and anything else you installed are untouched.
+- `HS_HEADSCALE_BIN`, `HS_DEFAULT_USER` and `HS_SKIP_ROOT_CHECK` were variables
+  you exported; this project writes no configuration file, so there is nothing
+  left behind but the shell that set them.
+- Preauthkeys created with `hs key new` live in headscale, not in `hs`. Expire or
+  delete them there (`hs key expire <key>`, `hs key rm <key>`) — removing `hs`
+  revokes nothing on the server.
+- There is no daemon, service unit, timer, socket, state file or firewall rule to
+  stop or clean up: every command reads headscale and exits.
 
 ## Releases and how to verify them
 
