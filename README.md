@@ -1,85 +1,96 @@
-# hs — a name-based command line wrapper for the headscale CLI
+# hs — run headscale commands by node name
 
-> This tree documents the current `main` and the headscale v0.29 CLI. A release
-> keeps the `README.md` and `DOCS.md` it shipped with at its own tag
-> (`git show <tag>:DOCS.md`).
-
-[![Release](https://img.shields.io/github/v/release/noelbennettz/headscale-wrapper?label=release&logo=github)](https://github.com/noelbennettz/headscale-wrapper/releases)
-[![headscale](https://img.shields.io/badge/headscale-v0.29-blue)](https://github.com/juanfont/headscale)
-[![Bash](https://img.shields.io/badge/Bash-5.x-4EAA25?logo=gnubash&logoColor=white)](hs)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-`hs` is a bash script plus `jq` that calls the local `headscale` binary and
-turns its `--identifier <id>` workflow into commands you can type: `hs show
-laptop`, `hs expire phone`, `hs route add gw 10.0.0.0/8`. It reads headscale's
-`--output json` and prints aligned tables that stay readable when piped.
-Verified against headscale v0.29; other versions are untested because the
-parsing depends on field names. It has no daemon, no config file and no web UI,
-and keeps no state of its own: every command reads what it needs from
-`headscale` and exits. Licence: MIT.
-
-## Requirements
-
-Root (or write access to the install path), `jq`, the `headscale` binary on the
-same server, and bash 5.x. `column` from util-linux is optional.
-
-## Install
-
-```sh
-./install.sh                 # as root; copies to /usr/local/bin/hs
-./install.sh /usr/bin/hs     # or pick the exact path
-./install.sh --prefix "$HOME/.local"   # without root: ~/.local/bin/hs
-./uninstall.sh               # removes the script, nothing else
-```
-
-To update, run `git pull` and then the same install command with the same
-arguments as before: `install.sh` overwrites the script in place, and there is
-no state to migrate. Each release also attaches `hs`,
-`install.sh`, `uninstall.sh` and `SHA256SUMS` with a GitHub build-provenance
-attestation; [DOCS.md](DOCS.md#releases-and-how-to-verify-them) has the
-verification commands.
-
-## Usage
-
-Start by listing what headscale knows about:
+`hs` wraps the `headscale` command line on the headscale server. The native CLI
+makes you copy a node ID into `--identifier` for every command; `hs` takes the
+name you already use, prints readable tables, and asks before it deletes
+anything.
 
 ```console
 $ hs ls
 ID  NAME     USER   ADDRESS                       ONLINE   LAST SEEN             EXPIRY                TAGS
 1   laptop   alice  100.64.0.1,fd7a:115c:a1e0::1  online   2026-01-01T00:00:00Z  2027-01-15T08:00:00Z  -
 2   phone    alice  100.64.0.2                    offline  2025-12-31T16:53:20Z  -                     tag:mobile
+
+$ hs expire phone
+logged out phone, it has to re-authenticate
 ```
 
-`hs show laptop` prints one node in full, `hs expire phone --disable` or
-`hs expire phone --at 2026-02-01T00:00:00Z` changes its expiry, and
-`hs route add laptop 192.168.1.0/24` approves a subnet route. `hs key new -u
-alice -e 24h` prints a preauthkey and nothing else, and `hs user ls`,
-`hs user new <name>` and `hs user rm <name>` manage users. Destructive commands
-ask first and refuse to run in a non-interactive shell unless `--force` is
-given. `--json` on a read command (`hs ls --json`, `hs show laptop --json`,
-`hs route --json`, `hs key ls`, `hs user ls`, `hs version`) prints headscale's
-JSON instead of the table; `--dry-run` on a write command prints the `headscale`
-call it would make (`hs rm phone --dry-run`) and runs nothing.
+`hs` is one bash script plus `jq`. It calls the `headscale` binary that is
+already on the machine, keeps no state of its own, and has no daemon, config
+file or web UI. Licence: MIT.
 
-## Security
+> This tree documents `main`. The headscale release it is verified against is
+> the one pinned in `.github/workflows/test.yml`; each release keeps the README
+> and DOCS it shipped with at its own tag (`git show <tag>:DOCS.md`).
 
-`hs` runs the local `headscale` CLI as root and adds no privileges of its own, so
-run it only on the headscale server and never as an unprivileged delegate: the
-same binary that lists nodes also deletes them. `HS_HEADSCALE_BIN` decides which
-binary is executed, so do not pass it through from an untrusted environment when
-`hs` runs as root. Parsing is tied to headscale v0.29's JSON field names; a new
-headscale minor is unverified until the CI matrix gains a row.
-[SECURITY.md](SECURITY.md) spells out the details and how to report a problem.
+[![Release](https://img.shields.io/github/v/release/noelbennettz/headscale-wrapper?label=release&logo=github)](https://github.com/noelbennettz/headscale-wrapper/releases)
+[![Bash](https://img.shields.io/badge/bash-script-4EAA25?logo=gnubash&logoColor=white)](hs)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+## Requirements
+
+Root, or write access to the path you install into; `jq`; and the `headscale`
+binary on the same server. `column` from util-linux is optional — `hs` aligns
+its tables with `awk` when `column` is missing.
+
+## Install
+
+```sh
+./install.sh                          # /usr/local/bin/hs (run as root)
+./install.sh /usr/bin/hs              # or pick the exact path
+./install.sh --prefix "$HOME/.local"  # without root: ~/.local/bin/hs
+./uninstall.sh                        # removes the script, nothing else
+```
+
+Check the install before you rely on it:
+
+```console
+$ command -v hs     # prints where it was installed
+$ hs help           # the command list, without touching headscale
+$ hs ls             # the node table; only the header on an empty server
+```
+
+A `command not found` after installing to a custom path means that directory is
+not in `PATH`. The installer says so, and warns when another `hs` would be found
+first.
+
+To update, pull and run the installer again with the same argument. It replaces
+one file, and there is no state to migrate.
+
+```sh
+git pull
+./install.sh
+```
 
 ## Documentation
 
 | Document | Contents |
 | --- | --- |
-| [DOCS.md](DOCS.md) | Full command reference, sample output, exit codes, environment variables, FAQ, mapping to the native CLI, implementation notes |
-| [test/smoke.sh](test/smoke.sh) | Smoke test suite: a fake `headscale` and fixed fixtures, no real server needed |
-| [SECURITY.md](SECURITY.md) | Security policy and limitations: root-only, headscale version coupling, what is not validated |
-| [test/integration.sh](test/integration.sh) | Integration test: real headscale v0.29 in Docker plus a real node, `ls`/`show`/`route`/`--json`/`--dry-run` |
-| [.github/workflows/](.github/workflows/) | CI: `bash -n`, pinned `shellcheck` and `actionlint`, smoke and documentation tests; `release.yml` builds the tagged release with `SHA256SUMS` and a build-provenance attestation; both workflows keep only their three newest runs (`.github/actions/prune-runs`) |
+| [DOCS.md](DOCS.md) | Command reference, sample output, exit codes, environment variables, JSON and dry runs, tests, FAQ, mapping to the native CLI, implementation notes |
+| [SECURITY.md](SECURITY.md) | Security policy and limits: root-only, coupling to headscale's JSON, what is not validated, how to report a problem |
+| [test/smoke.sh](test/smoke.sh) | Smoke tests: a fake `headscale` and fixed fixtures, no real server needed |
+| [test/integration.sh](test/integration.sh) | Integration test: a real headscale in Docker plus a real node |
+| [test/docs-paths.sh](test/docs-paths.sh) | Checks that every repository path these documents mention exists |
+| [.github/workflows/](.github/workflows/) | CI: syntax, linters, smoke and documentation tests, Docker integration, and the tag-driven release |
+
+## Removing it
+
+`./uninstall.sh` deletes the `hs` file and nothing else: headscale, `jq` and
+every preauthkey created with `hs key new` stay where they are.
+
+[DOCS.md](DOCS.md#removing-it) lists what is left afterwards;
+[DOCS.md](DOCS.md#releases-and-how-to-verify-them) covers the checksums and the
+build provenance attached to a release.
+
+## Security
+
+`hs` runs the local `headscale` CLI as root and adds no privileges of its own, so
+the same binary that lists nodes also deletes them. Run it on the headscale
+server, not as a shared tool for unprivileged users. `HS_HEADSCALE_BIN` decides
+which binary is executed: do not inherit it from an untrusted environment when
+`hs` runs as root.
+
+[SECURITY.md](SECURITY.md) has the details and the reporting channel.
 
 ## Licence
 
