@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# hs - a small, name-based wrapper around the headscale (v0.29) CLI.
+# hs - a small, name-based wrapper around the headscale CLI.
 #
 # Goal: replace headscale's "--identifier <id>" workflow with name-based
 # commands and stable, readable output that is safe to pipe.
 #
-# Requirements: headscale (verified against v0.29) and jq.
+# Requirements: headscale and jq. The headscale release this parses is the one
+# pinned in .github/workflows/test.yml.
 # Environment: HS_HEADSCALE_BIN (default: headscale), HS_DEFAULT_USER.
 set -euo pipefail
 
@@ -453,7 +454,7 @@ cmd_tag() {
 	id=$(resolve_node "$1")
 	shift
 	(($#)) ||
-		die "headscale v0.29 cannot remove all tags from a node; pass at least one tag (e.g. tag:mobile)"
+		die "headscale cannot remove all tags from a node; pass at least one tag (e.g. tag:mobile)"
 	local -a args=(nodes tag -i "$id")
 	local t
 	for t in "$@"; do args+=(-t "$t"); done
